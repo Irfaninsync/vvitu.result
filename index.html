@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Result Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --input-border: #d1d5db;
+            --teal-accent: #0f766e;
+            --teal-light: #ccfbf1;
+            --btn-grad-start: #2563eb;
+            --btn-grad-end: #1d4ed8;
+            --purple-circle: rgba(147, 51, 234, 0.5);
+            --teal-circle: rgba(13, 148, 136, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: 3rem 0;
+            color: var(--text-main);
+        }
+
+        /* Abstract Background Circles */
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            opacity: 0.6;
+            animation: float 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                transform: translateY(-20px) scale(1.05);
+            }
+        }
+
+        .circle-top-right {
+            width: 45vw;
+            height: 45vw;
+            top: -15vw;
+            right: -10vw;
+            background: radial-gradient(circle, var(--teal-circle) 0%, rgba(255, 255, 255, 0) 70%);
+        }
+
+        .circle-bottom-left {
+            width: 55vw;
+            height: 55vw;
+            bottom: -20vw;
+            left: -15vw;
+            background: radial-gradient(circle, var(--purple-circle) 0%, rgba(255, 255, 255, 0) 70%);
+            animation-delay: -5s;
+        }
+
+        /* College Logo */
+        .brand-logo {
+            position: absolute;
+            top: 2.5rem;
+            left: 2.5rem;
+            z-index: 10;
+        }
+
+        .brand-logo img {
+            height: 50px;
+            width: auto;
+            object-fit: contain;
+            /* Added a subtle shadow to make it pop */
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.05));
+        }
+
+        /* Portal Main Container */
+        .portal-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 420px;
+            padding: 0 1.25rem;
+        }
+
+        /* Card Style */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem 2.5rem;
+            width: 100%;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        /* Header Area */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .lock-icon-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background-color: var(--teal-light);
+            color: var(--teal-accent);
+            margin-bottom: 1.25rem;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Form Section */
+        .form-section {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.4s ease, transform 0.4s ease, height 0.4s ease;
+        }
+
+        .form-section.hide {
+            opacity: 0;
+            transform: translateY(-20px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--text-main);
+            background-color: #f9fafb;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            background-color: #ffffff;
+            border-color: var(--btn-grad-start);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #9ca3af;
+        }
+
+        /* Default Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, var(--btn-grad-start), var(--btn-grad-end));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s;
+        }
+
+        .result-section.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .profile-wrapper {
+            position: relative;
+            width: 100%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .profile-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            background-color: #f3f4f6;
+            display: block;
+        }
+
+        .gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .gallery img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            display: block;
+        }
+
+        .result-status {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 1.25rem;
+            padding: 0.5rem 1rem;
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #047857;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .quote-box {
+            position: relative;
+            padding: 1.5rem;
+            background-color: #f8fafc;
+            border-radius: 12px;
+            font-style: italic;
+            color: #475569;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            border: 1px solid #e2e8f0;
+        }
+
+        .quote-box::before {
+            content: "“";
+            font-size: 3rem;
+            color: #cbd5e1;
+            position: absolute;
+            top: -5px;
+            left: 12px;
+            font-family: Georgia, serif;
+            opacity: 0.6;
+            line-height: 1;
+        }
+
+        /* Footer Text */
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            z-index: 10;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 576px) {
+            .brand-logo {
+                top: 1.5rem;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .portal-wrapper {
+                margin-top: 5rem;
+            }
+
+            .card {
+                padding: 2rem 1.5rem;
+            }
+
+            .circle-top-right {
+                width: 70vw;
+                height: 70vw;
+            }
+
+            .circle-bottom-left {
+                width: 80vw;
+                height: 80vw;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Artistic Background Elements -->
+    <div class="circle circle-top-right"></div>
+    <div class="circle circle-bottom-left"></div>
+
+    <!-- Top Left Brand Logo -->
+    <div class="brand-logo">
+        <img src="college-logo.png" alt="College Logo" onerror="this.style.display='none';">
+    </div>
+
+    <!-- Centered Content Wrapper -->
+    <div class="portal-wrapper">
+
+        <!-- Main Card Container -->
+        <div class="card" id="main-card">
+
+            <!-- Login Form Section -->
+            <div class="form-section" id="form-section">
+                <div class="header">
+                    <div class="lock-icon-wrapper">
+                        <!-- Minimal Teal Lock Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h1>Student Result Portal</h1>
+                    <p>Enter Hall Ticket Number to Check Result</p>
+                </div>
+
+                <form id="result-form" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label for="hall-ticket">Hall Ticket Number</label>
+                        <input type="text" id="hall-ticket" placeholder="Enter Hall Ticket Number" required
+                            autocomplete="off">
+                    </div>
+                    <button type="submit" class="submit-btn" id="check-btn">
+                        Check Result
+                        <!-- Arrow Right Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Result Display Section -->
+            <div class="result-section" id="result-section">
+                <!-- Main Full Picture -->
+                <div class="profile-wrapper">
+                    <!-- Default to simple fallback styling if image misses -->
+                    <img src="irfan.jpg" alt="Student Profile" class="profile-img" onerror="this.style.display='none'">
+                </div>
+
+                <!-- Status -->
+                <div class="result-status">
+                    FAILED Successfully ❤️
+                </div>
+
+                <!-- Inspiring Quote Box -->
+                <div class="quote-box">
+                    Don't start doing, You can't do it.
+                </div>
+
+                <!-- Gallery of 5 pictures -->
+                <div class="gallery">
+                    <img src="pic1.jpg" alt="Gallery Image 1" onerror="this.style.display='none'">
+                    <img src="pic2.jpg" alt="Gallery Image 2" onerror="this.style.display='none'">
+                    <img src="pic3.jpg" alt="Gallery Image 3" onerror="this.style.display='none'">
+                    <img src="pic4.jpg" alt="Gallery Image 4" onerror="this.style.display='none'">
+                    <img src="pic5.jpg" alt="Gallery Image 5" onerror="this.style.display='none'">
+                </div>
+
+                <!-- Background Music -->
+                <audio id="result-music" src="music.mp3"></audio>
+            </div>
+
+        </div>
+
+        <!-- Professional Footer -->
+        <div class="footer">
+            &copy; 2026 College Examination Portal
+        </div>
+    </div>
+
+    <!-- Interaction Script -->
+    <script>
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const formSection = document.getElementById('form-section');
+            const resultSection = document.getElementById('result-section');
+            const hallTicketInput = document.getElementById('hall-ticket');
+            const btn = document.getElementById('check-btn');
+
+            if (hallTicketInput.value.trim() === '') return;
+
+            // Visual feedback on button during "processing"
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg> Processing...';
+
+            // Add a simple inline style for spinner
+            const style = document.createElement('style');
+            style.innerHTML = '@keyframes spin { 100% { transform: rotate(360deg); } } .spin { animation: spin 1s linear infinite; }';
+            document.head.appendChild(style);
+
+            btn.style.opacity = '0.9';
+            btn.style.transform = 'scale(0.98)';
+            btn.disabled = true;
+
+            // Simulate network request delay (800ms) for professional feel
+            setTimeout(() => {
+                // 1. Fade out the form
+                formSection.style.opacity = '0';
+                formSection.style.transform = 'translateY(-10px)';
+
+                setTimeout(() => {
+                    // 2. Hide form completely from layout
+                    formSection.classList.add('hide');
+                    formSection.style.display = 'none';
+
+                    // 3. Prepare result section display block
+                    resultSection.style.display = 'block';
+
+                    // Trigger browser reflow to ensure CSS transition applies correctly
+                    void resultSection.offsetWidth;
+
+                    // 4. Fade in and slide up transition for result
+                    resultSection.classList.add('show');
+
+                    // Play music
+                    const music = document.getElementById('result-music');
+                    if (music) {
+                        music.play().catch(e => console.log('Audio playback prevented by browser:', e));
+                    }
+                }, 400); // Matches CSS transition duration
+
+            }, 800);
+        }
+    </script>
+</body>
+
+</html>
